@@ -1,0 +1,23 @@
+.app-container {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+.summary-container {
+    background: #f1f5f9; 
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.summary-card {
+    background: #f1f5f9;
+    padding: 20px;
+    border-radius: 10px;
+    min-width: 180px;
+}
+
+.expense-card {
+    border-bottom: 1px solid #ddd;
+    padding: 12px;
+}

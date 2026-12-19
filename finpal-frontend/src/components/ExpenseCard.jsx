@@ -1,4 +1,4 @@
-function ExpenseCard ({title, amount, category}) {
+function ExpenseCard ({title, amount, category, onDelete}) {
     return (
         <div className = "expense-card">
             <div className = "expense-details">
@@ -9,6 +9,10 @@ function ExpenseCard ({title, amount, category}) {
             <h3 className = "expense-amount">
                 ₹{amount}
             </h3>
+
+            <button onClick={onDelete}>
+                Delete
+            </button>
         </div>
     );
 }

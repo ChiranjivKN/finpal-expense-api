@@ -62,6 +62,12 @@ function App(){
     setAmount('');
     setCategory('');
   };
+
+  const handleDeleteExpense = (id) => {
+    setExpenses(previousExpenses => 
+      previousExpenses.filter(expense => expense.id != id)
+    );
+  };
   
   const totalExpenses = expenses.reduce(
     (total, expenses) => expenses.amount + total, 0 
@@ -167,6 +173,7 @@ function App(){
                     title = {expense.title}
                     amount = {expense.amount}
                     category = {expense.category}
+                    onDelete = {() => handleDeleteExpense(expense.id)}
                   />
                 ))}
               </Card>

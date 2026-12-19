@@ -69,11 +69,15 @@ function App(){
       ]);
     }
 
+    resetExpenseForm();
+  };
+
+  const resetExpenseForm = () => {
     setTitle('');
     setAmount('');
     setCategory('');
     setEditingExpenseId(null);
-  };
+  }
 
   const handleDeleteExpense = (id) => {
     setExpenses(previousExpenses => 
@@ -181,6 +185,15 @@ function App(){
                 <button type = "submit">
                   {editingExpenseId !== null ? 'Save Changes' : 'Add Expense'}
                 </button>
+
+                {editingExpenseId !== null && (
+                  <button
+                    type = "button"
+                    onClick = {resetExpenseForm}
+                  >
+                    Cancel
+                  </button>
+                )}
 
               </form>
             </section>

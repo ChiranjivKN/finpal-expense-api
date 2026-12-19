@@ -38,6 +38,7 @@ function App(){
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
+  const [editingExpenseId, setEditingExpenseId] = useState(null);
 
   const handleAddExpense = (event) => {
     event.preventDefault();
@@ -48,19 +49,30 @@ function App(){
     }
 
     const newExpense = {
-      id: Date.now(),
+      id: editingExpenseId !== null ? editingExpenseId : Date.now(),
       title: title,
       amount: Number(amount),
       category: category
     };
 
-    setExpenses(previousExpenses => [
-      ...previousExpenses, newExpense
-    ]);
+    if (editingExpenseId !== null){
+        setExpenses(previousExpenses => 
+          previousExpenses.map(expense => 
+            expense.id === editingExpenseId
+            ? newExpense
+            : expense
+          )
+        );
+    } else {
+        setExpenses(previousExpenses => [
+        ...previousExpenses, newExpense
+      ]);
+    }
 
     setTitle('');
     setAmount('');
     setCategory('');
+    setEditingExpenseId(null);
   };
 
   const handleDeleteExpense = (id) => {
@@ -68,6 +80,13 @@ function App(){
       previousExpenses.filter(expense => expense.id != id)
     );
   };
+
+  const handleEditExpense = (expense) => {
+    setEditingExpenseId(expense.id)
+    setTitle(expense.title)
+    setAmount(String(expense.amount))
+    setCategory(expense.category)
+  }
   
   const totalExpenses = expenses.reduce(
     (total, expenses) => expenses.amount + total, 0 
@@ -120,7 +139,9 @@ function App(){
             </section>
 
             <section className = "add-expense-section">
-              <h2>Add new expense</h2>
+              <h2>
+                {editingExpenseId !== null ? 'Edit Expense' : 'Add New Expense'}
+              </h2>
 
               <form onSubmit={handleAddExpense}>
                 <div>
@@ -157,7 +178,9 @@ function App(){
                   </select>
                 </div>
 
-                <button type = "submit">Add Expense</button>
+                <button type = "submit">
+                  {editingExpenseId !== null ? 'Save Changes' : 'Add Expense'}
+                </button>
 
               </form>
             </section>
@@ -174,6 +197,7 @@ function App(){
                     amount = {expense.amount}
                     category = {expense.category}
                     onDelete = {() => handleDeleteExpense(expense.id)}
+                    onEdit = {() => handleEditExpense(expense)}
                   />
                 ))}
               </Card>

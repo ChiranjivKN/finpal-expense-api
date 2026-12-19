@@ -4,8 +4,68 @@ import SummaryCard from './components/SummaryCard';
 import ExpenseCard from './components/ExpenseCard';
 import Card from './components/Card';
 import './App.css';
+import { useState } from 'react';
 
 function App(){   
+
+  const [expenses, setExpenses] = useState ([
+    {
+      id: 1,
+      title:'Sunday dinner',
+      amount: 500,
+      category: 'Food'
+    },
+    {
+      id: 2,
+      title:'Monday lunch',
+      amount: 200,
+      category: 'Food'
+    },
+    {
+      id: 3,
+      title:'Movie tickets',
+      amount: 1000,
+      category: 'Entertainment'
+    },
+    {
+      id: 4,
+      title:'Petrol November',
+      amount: 1500,
+      category: 'Travelling'
+    }
+  ]);
+
+  const [title, setTitle] = useState('');
+  const [amount, setAmount] = useState('');
+  const [category, setCategory] = useState('');
+
+  const handleAddExpense = (event) => {
+    event.preventDefault();
+
+    if(!title.trim() || !amount || Number(amount) <= 0 || !category){
+      alert("Please enter valid expense.");
+      return;
+    }
+
+    const newExpense = {
+      id: Date.now(),
+      title: title,
+      amount: Number(amount),
+      category: category
+    };
+
+    setExpenses(previousExpenses => [
+      ...previousExpenses, newExpense
+    ]);
+
+    setTitle('');
+    setAmount('');
+    setCategory('');
+  };
+  
+  const totalExpenses = expenses.reduce(
+    (total, expenses) => expenses.amount + total, 0 
+  );  
 
   return (
     <>
@@ -40,7 +100,7 @@ function App(){
               <Card>
                 <SummaryCard
                   title = "Monthly Expenses"
-                  amount = {20000}
+                  amount = {totalExpenses}
                 />
               </Card>
 
@@ -53,34 +113,62 @@ function App(){
 
             </section>
 
+            <section className = "add-expense-section">
+              <h2>Add new expense</h2>
+
+              <form onSubmit={handleAddExpense}>
+                <div>
+                  <label>Expense title</label>
+                  <input 
+                    type = "text"
+                    value = {title}
+                    onChange = {(event) => setTitle(event.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label>Amount</label>
+                  <input 
+                    type = "number"
+                    value = {amount}
+                    onChange = {(event) => setAmount(event.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label>Category</label>
+                  <select
+                    value = {category}
+                    onChange = {(event) => setCategory(event.target.value)}
+                  >
+                    <option value = "">Select Category</option>
+                    <option value = "Food">Food</option>
+                    <option value = "Travelling">Travelling</option>
+                    <option value = "Entertainment">Entertainment</option>
+                    <option value = "Rent">Rent</option>
+                    <option value = "Groceries">Groceries</option>
+                    <option value = "Misc">Misc</option>
+                  </select>
+                </div>
+
+                <button type = "submit">Add Expense</button>
+
+              </form>
+            </section>
+
             <section className = "transactions-section">
 
               <h2>Recent Transactions</h2>
 
               <Card>
-                <ExpenseCard
-                  title = "Sunday dinner"
-                  amount = {500}
-                  category = "Food"
-                />
-
-                <ExpenseCard
-                  title = "Monday Lunch"
-                  amount = {200}
-                  category = "Food"
-                />
-
-                <ExpenseCard
-                  title = "Train tickets to home"
-                  amount = {1500}
-                  category = "Travel"
-                />
-
-                <ExpenseCard
-                  title = "Netflix subscription"
-                  amount = {999}
-                  category = "Entertainment"
-                />
+                {[...expenses].reverse().map(expense =>(
+                  <ExpenseCard
+                    key = {expense.id}
+                    title = {expense.title}
+                    amount = {expense.amount}
+                    category = {expense.category}
+                  />
+                ))}
               </Card>
               
             </section>

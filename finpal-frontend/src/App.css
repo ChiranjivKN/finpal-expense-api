@@ -175,4 +175,10 @@
     .summary-container {
         grid-template-columns: 1fr;
     }
-}   
+}
+
+/*Add expense section*/
+.add-expense-section h2{
+    font-size: 21px;
+    margin-bottom: 15px;
+}

@@ -80,6 +80,15 @@ function App(){
   }
 
   const handleDeleteExpense = (id) => {
+
+    const isConfirmed = window.confirm(
+      "Are you sure you want to delete this expense?"
+    );
+
+    if(!isConfirmed){
+      return;
+    }
+    
     setExpenses(previousExpenses => 
       previousExpenses.filter(expense => expense.id != id)
     );

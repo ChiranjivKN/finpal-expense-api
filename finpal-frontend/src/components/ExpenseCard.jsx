@@ -1,3 +1,5 @@
+import { formatCurrency } from "../utils/currency";
+
 function ExpenseCard ({title, amount, category, onDelete, onEdit}) {
     return (
         <div className = "expense-card">
@@ -7,7 +9,7 @@ function ExpenseCard ({title, amount, category, onDelete, onEdit}) {
             </div>
             
             <h3 className = "expense-amount">
-                ₹{amount}
+                {formatCurrency(amount)}
             </h3>
 
             <button onClick={onEdit}>

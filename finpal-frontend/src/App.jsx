@@ -88,7 +88,7 @@ function App(){
     if(!isConfirmed){
       return;
     }
-    
+
     setExpenses(previousExpenses => 
       previousExpenses.filter(expense => expense.id != id)
     );
@@ -156,26 +156,28 @@ function App(){
                 {editingExpenseId !== null ? 'Edit Expense' : 'Add New Expense'}
               </h2>
 
-              <form onSubmit={handleAddExpense}>
-                <div>
+              <form className = "expense-form" onSubmit={handleAddExpense}>
+                <div className="form-group">
                   <label>Expense title</label>
                   <input 
                     type = "text"
+                    placeholder = "What was this expense for?"
                     value = {title}
                     onChange = {(event) => setTitle(event.target.value)}
                   />
                 </div>
 
-                <div>
-                  <label>Amount</label>
+                <div className = "form-group">
+                  <label>Amount (₹)</label>
                   <input 
                     type = "number"
+                    placeholder = "Enter amount"
                     value = {amount}
                     onChange = {(event) => setAmount(event.target.value)}
                   />
                 </div>
 
-                <div>
+                <div className = "form-group">
                   <label>Category</label>
                   <select
                     value = {category}
@@ -191,18 +193,22 @@ function App(){
                   </select>
                 </div>
 
-                <button type = "submit">
-                  {editingExpenseId !== null ? 'Save Changes' : 'Add Expense'}
-                </button>
-
-                {editingExpenseId !== null && (
-                  <button
-                    type = "button"
-                    onClick = {resetExpenseForm}
-                  >
-                    Cancel
+                <div className = "form-actions">
+                  <button className = "primary-button" type = "submit">
+                    {editingExpenseId !== null ? 'Save Changes' : 'Add Expense'}
                   </button>
-                )}
+
+                  {editingExpenseId !== null && (
+                    <button
+                      className = "secondary-button"
+                      type = "button"
+                      onClick = {resetExpenseForm}
+                    >
+                      Cancel
+                    </button>
+                 )}                 
+
+                </div>              
 
               </form>
             </section>

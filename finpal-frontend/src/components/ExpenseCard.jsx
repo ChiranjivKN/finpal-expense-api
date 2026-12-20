@@ -12,13 +12,21 @@ function ExpenseCard ({title, amount, category, onDelete, onEdit}) {
                 {formatCurrency(amount)}
             </h3>
 
-            <button onClick={onEdit}>
-                Edit
-            </button>
+            <div className = "expense-actions">
+                <button
+                    className = "edit-button"
+                    onClick = {onEdit}
+                >
+                    Edit
+                </button>
 
-            <button onClick={onDelete}>
-                Delete
-            </button>
+                <button
+                    className = "delete-button"
+                    onClick = {onDelete}
+                >
+                    Delete
+                </button>
+            </div>
         </div>
     );
 }

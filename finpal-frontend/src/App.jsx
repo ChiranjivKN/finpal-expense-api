@@ -2,43 +2,70 @@ import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import SummaryCard from './components/SummaryCard';
 import ExpenseCard from './components/ExpenseCard';
+import Login from './components/Login';
 import Card from './components/Card';
+import { getExpenses } from './api/expenseApi';
 import './App.css';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function App(){   
 
-  const [expenses, setExpenses] = useState ([
-    {
-      id: 1,
-      title:'Sunday dinner',
-      amount: 500,
-      category: 'Food'
-    },
-    {
-      id: 2,
-      title:'Monday lunch',
-      amount: 200,
-      category: 'Food'
-    },
-    {
-      id: 3,
-      title:'Movie tickets',
-      amount: 1000,
-      category: 'Entertainment'
-    },
-    {
-      id: 4,
-      title:'Petrol November',
-      amount: 1500,
-      category: 'Travelling'
-    }
-  ]);
+  const [token, setToken] = useState(
+    () => sessionStorage.getItem("finpal_token")
+  );
+
+  const handleLogin = (receivedToken) => {
+    sessionStorage.setItem("finpal_token", receivedToken);
+    setToken(receivedToken);
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("finpal_token");
+    setToken(null);
+  };
+
+  const [expenses, setExpenses] = useState ([]);
 
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
   const [editingExpenseId, setEditingExpenseId] = useState(null);
+  const [loadingExpenses, setLoadingExpenses] = useState(false);
+  const [errorExpense, setExpenseError] = useState('');
+
+  useEffect(() => {
+    const fetchExpenses = async () => {
+      setLoadingExpenses(true),
+      setExpenseError("")
+
+      try {
+        const data = await getExpenses(token);
+
+        const formattedExpenses = data.map(expense => ({
+          id: expense.expenseId,
+          title: expense.description,
+          amount: expense.amount,
+          category: expense.categoryName,
+          date: expense.expenseDate
+        }));
+
+        setExpenses(formattedExpenses);
+
+      } catch (error) {
+        setExpenseError(error.message);
+      } finally {
+        setLoadingExpenses(false);
+      }
+    };
+    
+    if (token) {
+      fetchExpenses();
+    }
+  }, [token]);
+  
+  if (!token) {
+    return <Login onLogin={handleLogin}/>
+  }
 
   const handleAddExpense = (event) => {
     event.preventDefault();
@@ -107,7 +134,7 @@ function App(){
 
   return (
     <>
-      <Navbar/>
+      <Navbar onLogout={handleLogout}/>
 
       <div className = "app-container">
 
@@ -216,6 +243,9 @@ function App(){
             <section className = "transactions-section">
 
               <h2>Recent Transactions</h2>
+
+              {loadingExpenses && <p>Loading Expenses...</p>}
+              {errorExpense && <p>{errorExpense}</p>}
 
               <Card>
                 {[...expenses].reverse().map(expense =>(

@@ -129,7 +129,7 @@ namespace FinPal.Expense.Api.Services.Expense
             _logger.LogInformation("User {UserId} attempting to delete expense {ExpenseId}", UserId, id);
 
             var expense = await _db.Expenses
-                .FirstOrDefaultAsync(e => e.ExpenseId == id && !e.IsDeleted);            
+                .FirstOrDefaultAsync(e => e.ExpenseId == id && e.UserId == UserId && !e.IsDeleted);            
 
             if (expense == null)
             {

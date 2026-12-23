@@ -79,6 +79,21 @@
     font-weight: 600;
 }
 
+.logout-button {
+    padding: 8px 10px;
+    border: 1px solid #e05252;
+    border-radius: 6px;
+    background: transparent;
+    color: #e05252;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;    
+}
+
+.logout-button:hover {
+    background: #e05252;
+    color: white;
+}
 
 /*Summary Cards=*/
 

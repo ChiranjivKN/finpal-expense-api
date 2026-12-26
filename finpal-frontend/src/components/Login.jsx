@@ -37,7 +37,7 @@ function Login({ onLogin }) {
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Enter your Email"
+                        placeholder="Enter Your Email"
                         required                    
                     />
                 </div>
@@ -48,7 +48,7 @@ function Login({ onLogin }) {
                         type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter you password"
+                        placeholder="Enter Your Password"
                         required
                     />
                 </div>

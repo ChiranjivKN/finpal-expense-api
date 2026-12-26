@@ -14,13 +14,6 @@ function ExpenseCard ({title, amount, category, onDelete, onEdit}) {
 
             <div className = "expense-actions">
                 <button
-                    className = "edit-button"
-                    onClick = {onEdit}
-                >
-                    Edit
-                </button>
-
-                <button
                     className = "delete-button"
                     onClick = {onDelete}
                 >

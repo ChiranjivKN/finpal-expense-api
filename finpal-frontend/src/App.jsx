@@ -4,7 +4,8 @@ import SummaryCard from './components/SummaryCard';
 import ExpenseCard from './components/ExpenseCard';
 import Login from './components/Login';
 import Card from './components/Card';
-import { getExpenses } from './api/expenseApi';
+import { getExpenses, createExpense, deleteExpense } from './api/expenseApi';
+import { getCategories } from './api/categoryApi';
 import './App.css';
 import { useState, useEffect } from 'react';
 
@@ -29,14 +30,15 @@ function App(){
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
-  const [editingExpenseId, setEditingExpenseId] = useState(null);
   const [loadingExpenses, setLoadingExpenses] = useState(false);
   const [errorExpense, setExpenseError] = useState('');
+  const [categories, setCategories] = useState([]);
+  const [loadingCategories, setLoadingCategories] = useState(false);
 
   useEffect(() => {
     const fetchExpenses = async () => {
       setLoadingExpenses(true),
-      setExpenseError("")
+      setExpenseError("");
 
       try {
         const data = await getExpenses(token);
@@ -62,12 +64,31 @@ function App(){
       fetchExpenses();
     }
   }, [token]);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      setLoadingCategories(true);
+
+      try {
+        const data = await getCategories(token);
+        setCategories(data);
+      } catch (error) {
+        console.error("Categories fetch failed.", error);
+      } finally {
+        setLoadingCategories(false);
+      }
+    };
+
+    if (token) {
+      fetchCategories();
+    }
+  }, [token]);
   
   if (!token) {
     return <Login onLogin={handleLogin}/>
   }
 
-  const handleAddExpense = (event) => {
+  const handleAddExpense = async (event) => {
     event.preventDefault();
 
     if(!title.trim() || !amount || Number(amount) <= 0 || !category){
@@ -75,38 +96,51 @@ function App(){
       return;
     }
 
-    const newExpense = {
-      id: editingExpenseId !== null ? editingExpenseId : Date.now(),
-      title: title,
+    const today = new Date();
+    const expenseDate = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, '0'),
+      String(today.getDate()).padStart(2, '0')
+    ].join('-');
+
+    const expenseRequest = {
+      categoryId: Number(category),
       amount: Number(amount),
-      category: category
+      description: title.trim(),
+      expenseDate: expenseDate
     };
 
-    if (editingExpenseId !== null){
-        setExpenses(previousExpenses => 
-          previousExpenses.map(expense => 
-            expense.id === editingExpenseId
-            ? newExpense
-            : expense
-          )
-        );
-    } else {
-        setExpenses(previousExpenses => [
-        ...previousExpenses, newExpense
-      ]);
-    }
+    try {
+      await createExpense(expenseRequest, token);
 
-    resetExpenseForm();
+      const data = await getExpenses(token);
+
+      const formattedExpenses = data.map(expense => ({
+        id: expense.expenseId,
+        title: expense.description,
+        amount: expense.amount,
+        category: expense.categoryName,
+        date: expense.expenseDate
+      }));
+
+      setExpenses(formattedExpenses);
+
+      resetExpenseForm();
+
+      alert ("Expense added successfully.")
+    } catch (error) {
+      setExpenseError(error.message);
+      alert(error.message);
+    }
   };
 
   const resetExpenseForm = () => {
     setTitle('');
     setAmount('');
     setCategory('');
-    setEditingExpenseId(null);
   }
 
-  const handleDeleteExpense = (id) => {
+  const handleDeleteExpense = async (id) => {
 
     const isConfirmed = window.confirm(
       "Are you sure you want to delete this expense?"
@@ -116,17 +150,29 @@ function App(){
       return;
     }
 
-    setExpenses(previousExpenses => 
-      previousExpenses.filter(expense => expense.id != id)
-    );
-  };
+    try {
 
-  const handleEditExpense = (expense) => {
-    setEditingExpenseId(expense.id)
-    setTitle(expense.title)
-    setAmount(String(expense.amount))
-    setCategory(expense.category)
-  }
+      await deleteExpense(id, token);
+
+      const data = await getExpenses(token);
+
+      const formattedExpenses = data.map(expense => ({
+        id: expense.expenseId,
+        title: expense.description,
+        amount: expense.amount,
+        category: expense.categoryName,
+        date: expense.expenseDate
+      }));
+
+      setExpenses(formattedExpenses);
+
+      alert("Expense deleted successfully");
+
+    } catch(error) {
+      setExpenseError(error.message);
+      alert(error.message);
+    }
+  };
   
   const totalExpenses = expenses.reduce(
     (total, expenses) => expenses.amount + total, 0 
@@ -180,7 +226,7 @@ function App(){
 
             <section className = "add-expense-section">
               <h2>
-                {editingExpenseId !== null ? 'Edit Expense' : 'Add New Expense'}
+                Add New Expense
               </h2>
 
               <form className = "expense-form" onSubmit={handleAddExpense}>
@@ -210,31 +256,26 @@ function App(){
                     value = {category}
                     onChange = {(event) => setCategory(event.target.value)}
                   >
-                    <option value = "">Select Category</option>
-                    <option value = "Food">Food</option>
-                    <option value = "Travelling">Travelling</option>
-                    <option value = "Entertainment">Entertainment</option>
-                    <option value = "Rent">Rent</option>
-                    <option value = "Groceries">Groceries</option>
-                    <option value = "Misc">Misc</option>
+                    <option value="">
+                      {loadingCategories ? "Loading Categories..." : "Select Category"}
+                    </option>
+                    {
+                      categories.map(category => (
+                        <option
+                          key = {category.categoryId}
+                          value = {category.categoryId}
+                        >
+                          {category.categoryName}
+                        </option>
+                      ))
+                    }
                   </select>
                 </div>
 
                 <div className = "form-actions">
                   <button className = "primary-button" type = "submit">
-                    {editingExpenseId !== null ? 'Save Changes' : 'Add Expense'}
-                  </button>
-
-                  {editingExpenseId !== null && (
-                    <button
-                      className = "secondary-button"
-                      type = "button"
-                      onClick = {resetExpenseForm}
-                    >
-                      Cancel
-                    </button>
-                 )}                 
-
+                    Add Expense
+                  </button>           
                 </div>              
 
               </form>
@@ -248,14 +289,13 @@ function App(){
               {errorExpense && <p>{errorExpense}</p>}
 
               <Card>
-                {[...expenses].reverse().map(expense =>(
+                {[...expenses].map(expense =>(
                   <ExpenseCard
                     key = {expense.id}
                     title = {expense.title}
                     amount = {expense.amount}
                     category = {expense.category}
-                    onDelete = {() => handleDeleteExpense(expense.id)}
-                    onEdit = {() => handleEditExpense(expense)}
+                    onDelete = {() => handleDeleteExpense(expense.id)}  
                   />
                 ))}
               </Card>
